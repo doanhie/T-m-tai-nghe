@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tìm HTC NE72C</title>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #ff9800;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; padding-bottom: 90px; }
+
+        .header { text-align: center; margin-bottom: 20px; width: 100%; max-width: 480px; }
+        .header h1 { font-size: 1.5rem; font-weight: 700; color: #fff; text-shadow: 0 0 10px rgba(0,242,254,0.3); }
+
+        .tabs { display: flex; gap: 10px; width: 100%; max-width: 480px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; background: var(--card); color: var(--text-muted); font-size: 0.9rem; }
+        .tab-btn.active.earbuds { background: linear-gradient(135deg, rgba(0,242,254,0.2), rgba(79,70,229,0.2)); color: var(--primary); border: 1px solid var(--primary); box-shadow: 0 0 15px rgba(0,242,254,0.2); }
+        .tab-btn.active.case { background: linear-gradient(135deg, rgba(255,152,0,0.2), rgba(220,38,38,0.2)); color: var(--secondary); border: 1px solid var(--secondary); box-shadow: 0 0 15px rgba(255,152,0,0.2); }
+        .tab-btn.active.radar { background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(5,150,105,0.2)); color: #10b981; border: 1px solid #10b981; box-shadow: 0 0 15px rgba(16,185,129,0.2); }
+
+        .tab-content { width: 100%; max-width: 480px; display: none; flex-direction: column; align-items: center; gap: 16px; }
+        .tab-content.active { display: flex; }
+
+        .radar-zone { width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, rgba(0,242,254,0.05) 0%, rgba(15,23,42,1) 70%); border: 2px dashed rgba(0,242,254,0.3); position: relative; display: flex; align-items: center; justify-content: center; margin: 10px 0; overflow: hidden; }
+        .radar-zone::before { content: ''; position: absolute; inset: 20px; border: 1px solid rgba(0,242,254,0.15); border-radius: 50%; }
+        .radar-zone::after { content: ''; position: absolute; inset: 60px; border: 1px solid rgba(0,242,254,0.1); border-radius: 50%; }
+        .radar-line { position: absolute; width: 50%; height: 50%; top: 0; left: 50%; transform-origin: 0 100%; border-right: 1px solid var(--primary); background: conic-gradient(from 0deg, rgba(0,242,254,0.2) 0deg, transparent 40deg); pointer-events: none; animation: scan 3s linear infinite; }
+        @keyframes scan { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .target-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--secondary); position: absolute; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 12px var(--secondary); transform: translate(-50%, -50%); top: 50%; left: 50%; }
+        .target-dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--secondary); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(2); opacity: 0; } }
+
+        .btn-main { width: 100%; padding: 22px; border: none; border-radius: 20px; font-weight: 700; font-size: 1.1rem; color: #fff; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(135deg, var(--primary), #4f46e5); box-shadow: 0 0 20px rgba(0,242,254,0.3); text-transform: uppercase; }
+        .btn-main:active { transform: scale(0.97); }
+        .btn-main.searching { animation: pulse-btn 1.5s infinite; }
+        @keyframes pulse-btn { 0% { box-shadow: 0 0 0 0 rgba(0,242,254,0.6); } 70% { box-shadow: 0 0 0 15px rgba(0,242,254,0); } 100% { box-shadow: 0 0 0 0 rgba(0,242,254,0); } }
+
+        .btn-case { background: linear-gradient(135deg, var(--secondary), #dc2626); box-shadow: 0 0 20px rgba(255,152,0,0.3); }
+        .btn-ble { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+
+        .card { width: 100%; background: var(--card); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        .card-row { display: flex; justify-content: space-between; align-items: center; }
+        .label { color: var(--text-muted); font-size: 0.85rem; }
+        .value { font-weight: 600; font-family: monospace; font-size: 0.95rem; }
+
+        .mode-selector { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: 100%; }
+        .mode-btn { padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; }
+        .mode-btn.active { border-color: var(--primary); background: rgba(0,242,254,0.1); color: #fff; }
+        .btn-ble.active { border-color: var(--secondary); background: rgba(255,152,0,0.1); color: #fff; }
+
+        .slider-group { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+        input[type=range] { width: 100%; accent-color: var(--primary); }
+
+        .status-pill { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05); color: var(--text-muted); }
+        .status-pill.active { background: rgba(0,242,254,0.15); color: var(--primary); }
+
+        .device-box { border: 2px solid rgba(255,152,0,0.3); background: linear-gradient(135deg, rgba(255,152,0,0.05), transparent); }
+        .device-box .label { color: var(--secondary); }
+
+        .visualizer { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 10px; }
+        .bar { width: 4px; height: 4px; border-radius: 2px; background: var(--primary); transition: height 0.1s; }
+        .case-mode .bar { background: var(--secondary); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>HTC NE72C Finder</h1>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active earbuds" onclick="switchTab('earbuds')">Tai Nghe</button>
+        <button class="tab-btn case" onclick="switchTab('case')">Hộp Sạc</button>
+        <button class="tab-btn radar" onclick="switchTab('radar')">Rada Vị Trí</button>
+    </div>
+
+    <!-- TAB 1: TAI NGHE -->
+    <div class="tab-content active" id="tab-earbuds">
+        <div class="visualizer" id="earbud-viz">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+
+        <button class="btn-main" id="btn-earbud-play" onclick="toggleAudible('earbuds')">
+            <span>🔊 PHÁT ÂM THANH</span>
+        </button>
+
+        <div class="card">
+            <div class="card-row">
+                <span class="label">Kênh phát:</span>
+                <span id="channel-status" style="color:var(--primary); font-weight:600;">Cả 2 tai (L & R)</span>
+            </div>
+            <div class="mode-selector">
+                <button class="mode-btn active" id="ch-both" onclick="setChannel('both')">Cả 2 tai</button>
+                <button class="mode-btn" id="ch-left" onclick="setChannel('left')">Tai Trái</button>
+                <button class="mode-btn" id="ch-right" onclick="setChannel('right')">Tai Phải</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-row">
+                <span class="label">Kiểu âm thanh:</span>
+            </div>
+            <div class="mode-selector">
+                <button class="mode-btn active" id="mode-beep" onclick="setSoundMode('beep')">Bíp Kép</button>
+                <button class="mode-btn" id="mode-sweep" onclick="setSoundMode('sweep')">Còi Quét</button>
+                <button class="mode-btn" id="mode-sos" onclick="setSoundMode('sos')">Nhịp SOS</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-row">
+                <span class="label">Âm lượng an toàn (3s):</span>
+                <span id="vol-val" style="color:var(--primary);">80%</span>
+            </div>
+            <input type="range" id="vol-slider" min="10" max="100" value="80" oninput="updateVolume(this.value)">
+            <span style="font-size: 0.75rem; color: var(--text-muted);">*Khuyên dùng 50-80% để tránh chói tai</span>
+        </div>
+    </div>
+
+    <!-- TAB 2: HỘP SẠC -->
+    <div class="tab-content" id="tab-case">
+        <div class="visualizer case-mode" id="case-viz">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+
+        <button class="btn-main btn-case" id="btn-case-play" onclick="toggleAudible('case')">
+            <span>🚨 CÒI HỘP SẠC</span>
+        </button>
+
+        <div class="card device-box">
+            <div class="card-row">
+                <span class="label">Kết nối Loa Hộp Sạc:</span>
+                <span class="status-pill" id="ble-status">Chuẩn bị</span>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Kích hoạt tính năng cảnh báo (Immediate Alert) trực tiếp lên phần cứng hộp sạc nếu loa ngoài không nghe thấy.</p>
+            <button class="btn-main btn-ble" id="btn-ble-connect" onclick="connectBLECase()">1. KẾT NỐI BLE HỘP SẠC</button>
+            <button class="btn-main btn-ble" id="btn-ble-alert" onclick="triggerBLEAlert()" style="display:none;">2. BẮN TÍN HIỆU CÒI CỨNG</button>
+        </div>
+
+        <div class="card">
+            <div class="card-row">
+                <span class="label">Kiểu chuông hộp sạc:</span>
+            </div>
+            <div class="mode-selector">
+                <button class="mode-btn active" id="case-buzzer" onclick="setCaseMode('buzzer')">Còi Buzzer</button>
+                <button class="mode-btn" id="case-ring" onclick="setCaseMode('ring')">Chuông Đổ</button>
+                <button class="mode-btn" id="case-pulse" onclick="setCaseMode('pulse')">Nhịp Đập</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: RADA VỊ TRÍ -->
+    <div class="tab-content" id="tab-radar">
+        <div class="status-pill active" id="signal-quality">SẴN SÀNG QUÉT</div>
+
+        <div class="radar-zone" id="radar-zone">
+            <div class="radar-line"></div>
+            <div class="target-dot" id="target-dot" style="top: 80px; left: 140px;"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; width: 100%;">
+            <button class="btn-main" id="btn-radar-start" onclick="toggleRadar()">BẮT ĐẦU QUÉT</button>
+        </div>
+
+        <div class="card">
+            <div class="card-row">
+                <span class="label">Khoảng cách ước tính:</span>
+                <span id="dist-val" style="font-size: 1.2rem; font-weight: 700; color: var(--secondary);">-- m</span>
+            </div>
+            <div class="card-row">
+                <span class="label">Cường độ sóng (RSSI):</span>
+                <span id="rssi-val" style="font-family:monospace; color:var(--primary);">-- dBm</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-row">
+                <span class="label">Mô phỏng Rada (Dùng thử):</span>
+                <span id="sim-val" style="font-family:monospace;">Xa (Kéo để lại gần)</span>
+            </div>
+            <input type="range" id="sim-slider" min="10" max="100" value="20" oninput="simulateDistance(this.value)">
+        </div>
+
+        <button class="btn-main btn-ble" style="padding: 14px; font-size: 0.9rem;" onclick="saveGPS()">📍 GHIM VỊ TRÍ GẦN NHẤT</button>
+    </div>
+
+    <!-- THÔNG TIN THIẾT BỊ -->
+    <div class="card" style="margin-top:20px; width:100%; max-width:480px;">
+        <div class="card-row" onclick="toggleDeviceInfo()" style="cursor:pointer;">
+            <span class="label" style="font-weight:700; color:#fff;">ℹ️ THÔNG TIN THIẾT BỊ (HTC NE72C)</span>
+            <span id="device-toggle-icon">▼</span>
+        </div>
+        <div id="device-details" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="card-row"><span class="label">Tên Bluetooth:</span><span class="value">HTC NE72C</span></div>
+            <div class="card-row"><span class="label">Firmware:</span><span class="value">V0.24_260528_5397_93</span></div>
+            <div class="card-row" onclick="copyText('41:42:B6:75:44:07')"><span class="label">MAC Tai nghe:</span><span class="value" style="color:var(--primary);">41:42:B6:75:44:07 (Chạm lưu)</span></div>
+            <div class="card-row" onclick="copyText('68:72:A1:01:4C:1E')"><span class="label">MAC Hộp sạc:</span><span class="value" style="color:var(--secondary);">68:72:A1:01:4C:1E (Chạm lưu)</span></div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG & STATE
+        let audioCtx = null;
+        let isPlaying = false;
+        let playInterval = null;
+        let volume = 0.8;
+        let activeChannel = 'both';
+        let activeSoundMode = 'beep';
+        let activeCaseMode = 'buzzer';
+        let isRadarRunning = false;
+        let radarInterval = null;
+
+        // BLE STATE
+        let bleDevice = null;
+        let bleServer = null;
+        let alertService = null;
+        let alertCharacteristic = null;
+
+        // INIT
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            if (tabId === 'earbuds') document.querySelector('.tab-btn.earbuds').classList.add('active');
+            if (tabId === 'case') document.querySelector('.tab-btn.case').classList.add('active');
+            if (tabId === 'radar') document.querySelector('.tab-btn.radar').classList.add('active');
+
+            if (isPlaying && tabId !== 'radar') {
+                stopAudio();
+            }
+        }
+
+        // TABS: EARBUDS
+        function setChannel(channel) {
+            activeChannel = channel;
+            document.querySelectorAll('#tab-earbuds .mode-selector .mode-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`ch-${channel}`).classList.add('active');
+            const map = { both: 'Cả 2 tai (L & R)', left: 'Tai Trái (L)', right: 'Tai Phải (R)' };
+            document.getElementById('channel-status').innerText = map[channel];
+        }
+
+        function setSoundMode(mode) {
+            activeSoundMode = mode;
+            document.querySelectorAll('#tab-earbuds .mode-selector .mode-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`mode-${mode}`).classList.add('active');
+        }
+
+        function updateVolume(val) {
+            volume = val / 100;
+            document.getElementById('vol-val').innerText = `${val}%`;
+        }
+
+        function toggleAudible(type) {
+            initAudio();
+            const btn = document.getElementById(type === 'earbuds' ? 'btn-earbud-play' : 'btn-case-play');
+            
+            if (isPlaying) {
+                stopAudio();
+                btn.classList.remove('searching');
+                btn.innerHTML = type === 'earbuds' ? '<span>🔊 PHÁT ÂM THANH</span>' : '<span>🚨 CÒI HỘP SẠC</span>';
+            } else {
+                startAudio(type);
+                btn.classList.add('searching');
+                btn.innerHTML = '<span>⏹️ DỪNG PHÁT</span>';
+            }
+        }
+
+        function startAudio(type) {
+            stopAudio();
+            isPlaying = true;
+
+            const viz = document.getElementById(type === 'earbuds' ? 'earbud-viz' : 'case-viz');
+            const bars = viz.querySelectorAll('.bar');
+
+            if (type === 'earbuds') {
+                playInterval = setInterval(() => {
+                    bars.forEach(b => b.style.height = `${Math.floor(Math.random() * 30) + 4}px`);
+                    if (activeSoundMode === 'beep') playBeep(activeChannel);
+                    if (activeSoundMode === 'sweep') playSweep(activeChannel);
+                    if (activeSoundMode === 'sos') playSOS(activeChannel);
+                }, 300);
+            } else {
+                playInterval = setInterval(() => {
+                    bars.forEach(b => b.style.height = `${Math.floor(Math.random() * 35) + 4}px`);
+                    if (activeCaseMode === 'buzzer') playBuzzerCase();
+                    if (activeCaseMode === 'ring') playRingCase();
+                    if (activeCaseMode === 'pulse') playPulseCase();
+                }, 400);
+            }
+        }
+
+        function stopAudio() {
+            isPlaying = false;
+            clearInterval(playInterval);
+            document.querySelectorAll('.bar').forEach(b => b.style.height = '4px');
+        }
+
+        // SYNTHESIS ENGINE
+        function playTone(freq, type = 'sine', duration = 0.15, pan = 0) {
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const panNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.3 * volume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                if (panNode && pan !== 0) {
+                    panNode.pan.value = pan;
+                    osc.connect(panNode);
+                    panNode.connect(gain);
+                } else {
+                    osc.connect(gain);
+                }
+
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) { console.error(e); }
+        }
+
+        function playBeep(channel) {
+            const pan = channel === 'left' ? -1 : channel === 'right' ? 1 : 0;
+            playTone(3200, 'sine', 0.1, pan);
+            setTimeout(() => playTone(3800, 'sine', 0.1, pan), 120);
+        }
+
+        function playSweep(channel) {
+            const pan = channel === 'left' ? -1 : channel === 'right' ? 1 : 0;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(1800, now);
+            osc.frequency.exponentialRampToValueAtTime(4200, now + 0.25);
+            gain.gain.setValueAtTime(0.2 * volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        }
+
+        function playSOS(channel) {
+            const pan = channel === 'left' ? -1 : channel === 'right' ? 1 : 0;
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => playTone(3000, 'square', 0.1, pan), i * 150);
+            }
+        }
+
+        // CASE MODES
+        function setCaseMode(mode) {
+            activeCaseMode = mode;
+            document.querySelectorAll('#tab-case .mode-selector .mode-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`case-${mode}`).classList.add('active');
+        }
+
+        function playBuzzerCase() {
+            playTone(2400, 'sawtooth', 0.15, 0);
+            setTimeout(() => playTone(2900, 'sawtooth', 0.15, 0), 160);
+        }
+
+        function playRingCase() {
+            playTone(2000, 'sine', 0.08, -0.5);
+            setTimeout(() => playTone(3200, 'sine', 0.08, 0.5), 90);
+        }
+
+        function playPulseCase() {
+            playTone(2700, 'square', 0.3, 0);
+        }
+
+        // WEB BLUETOOTH
+        async function connectBLECase() {
+            const statusEl = document.getElementById('ble-status');
+            statusEl.innerText = 'Đang quét...';
+            
+            try {
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['immediate_alert', 0xE000, 'battery_service']
+                });
+
+                statusEl.innerText = 'Đã chọn: ' + bleDevice.name;
+                bleServer = await bleDevice.gatt.connect();
+
+                alertService = await bleServer.getPrimaryService('immediate_alert');
+                alertCharacteristic = await alertService.getCharacteristic('alert_level');
+
+                statusEl.innerText = 'Đã kết nối BLE!';
+                document.getElementById('btn-ble-alert').style.display = 'flex';
+            } catch (err) {
+                console.error(err);
+                statusEl.innerText = 'Lỗi kết nối';
+                alert('Không thể kết nối BLE: ' + err.message);
+            }
+        }
+
+        async function triggerBLEAlert() {
+            if (!alertCharacteristic) return;
+            try {
+                // Mức độ cảnh báo 0x02 (High Alert)
+                const data = new Uint8Array([0x02]);
+                await alertCharacteristic.writeValueWithoutResponse(data);
+                alert('Đã bắn lệnh cảnh báo tới chip rung/loa hộp sạc!');
+            } catch (err) {
+                console.error(err);
+                alert('Lỗi gửi lệnh BLE.');
+            }
+        }
+
+        // RADAR
+        function toggleRadar() {
+            const btn = document.getElementById('btn-radar-start');
+            if (isRadarRunning) {
+                clearInterval(radarInterval);
+                isRadarRunning = false;
+                btn.innerText = 'BẮT ĐẦU QUÉT';
+            } else {
+                isRadarRunning = true;
+                btn.innerText = 'DỪNG QUÉT';
+                simulateDistance(document.getElementById('sim-slider').value);
+            }
+        }
+
+        function simulateDistance(val) {
+            document.getElementById('sim-val').innerText = val < 30 ? 'Xa (>7m)' : val < 60 ? 'Trung bình (3-5m)' : 'Gần (<2m)';
+            const distVal = (11 - (val / 10)).toFixed(1);
+            document.getElementById('dist-val').innerText = `${distVal} m`;
+            const rssi = Math.floor(-40 - (val * 0.8));
+            document.getElementById('rssi-val').innerText = `${rssi} dBm`;
+
+            const qualityEl = document.getElementById('signal-quality');
+            if (rssi > -60) {
+                qualityEl.className = 'status-pill active';
+                qualityEl.style.color = '#ef4444';
+                qualityEl.innerText = '🔥 Ở RẤT GẦN';
+            } else if (rssi > -80) {
+                qualityEl.className = 'status-pill active';
+                qualityEl.style.color = '#f59e0b';
+                qualityEl.innerText = '🟡 ĐANG ĐẾN GẦN';
+            } else {
+                qualityEl.className = 'status-pill';
+                qualityEl.innerText = '❄️ TÍN HIỆU YẾU / XA';
+            }
+
+            const dot = document.getElementById('target-dot');
+            const radius = (val / 100) * 110 + 20;
+            const angle = Date.now() / 100;
+            const x = 140 + radius * Math.cos(angle);
+            const y = 140 + radius * Math.sin(angle);
+            dot.style.left = `${x}px`;
+            dot.style.top = `${y}px`;
+        }
+
+        function saveGPS() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    localStorage.setItem('saved_gps', `${lat},${lng}`);
+                    alert(`Đã ghim vị trí: ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+                }, () => {
+                    alert('Không thể truy cập GPS. Vui lòng cấp quyền.');
+                });
+            } else {
+                alert('Trình duyệt không hỗ trợ GPS.');
+            }
+        }
+
+        // UTILS
+        function toggleDeviceInfo() {
+            const details = document.getElementById('device-details');
+            const icon = document.getElementById('device-toggle-icon');
+            if (details.style.display === 'none') {
+                details.style.display = 'flex';
+                icon.innerText = '▼';
+            } else {
+                details.style.display = 'none';
+                icon.innerText = '▲';
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            alert('Đã sao chép: ' + text);
+        }
+    </script>
+</body>
+</html>

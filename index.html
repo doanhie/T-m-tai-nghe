@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HTC NE72C Finder</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --border: #2a2f3a;
+      --primary: #ff7a00;
+      --primary-hover: #e56d00;
+      --danger: #ff3b30;
+      --blue: #0a84ff;
+      --green: #30d158;
+      --text: #f5f5f7;
+      --muted: #989fa8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 40px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .main-btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: 0.2s;
+    }
+
+    .main-btn.playing {
+      background: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.78; }
+      100% { opacity: 1; }
+    }
+
+    .section-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      background: #252a34;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.selected {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* GPS Section */
+    .gps-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .gps-status {
+      font-size: 14px;
+      color: var(--green);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .gps-coords {
+      background: #12151b;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #d1d5db;
+      margin-bottom: 14px;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .gps-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-google { background: var(--blue); }
+    .btn-apple { background: #3a3f4b; }
+
+    /* Device Info */
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    summary {
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .info-list {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .info-list span {
+      color: var(--text);
+      font-family: monospace;
+      float: right;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>HTC NE72C Finder</h1>
+
+  <!-- Thanh điều hướng 3 tab -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('earbuds', this)">Tai Nghe</button>
+    <button class="tab-btn" onclick="switchTab('case', this)">Hộp Sạc</button>
+    <button class="tab-btn" onclick="switchTab('gps', this)">Vị Trí GPS</button>
+  </div>
+
+  <!-- TAB 1: TAI NGHE -->
+  <div id="tab-earbuds" class="tab-content active">
+    <button id="btn-earbuds" class="main-btn" onclick="toggleSound('earbuds')">
+      🔊 PHÁT TIẾNG TAI NGHE
+    </button>
+
+    <div class="card">
+      <span class="section-label">Chọn bên tai nghe cần tìm:</span>
+      <div class="mode-grid">
+        <button class="mode-btn" onclick="setChannel(-1, this)">⬅️ Tai Trái</button>
+        <button class="mode-btn selected" onclick="setChannel(0, this)">🎧 Cả 2 Bên</button>
+        <button class="mode-btn" onclick="setChannel(1, this)">➡️ Tai Phải</button>
+      </div>
+    </div>
+
+    <div class="card note">
+      💡 Đảm bảo iPhone đang kết nối Bluetooth <b>HTC NE72C-SP</b> và tăng âm lượng media lên tối đa.
+    </div>
+  </div>
+
+  <!-- TAB 2: HỘP SẠC (Đã bỏ BLE, dùng Web Audio API) -->
+  <div id="tab-case" class="tab-content">
+    <button id="btn-case" class="main-btn" onclick="toggleSound('case')">
+      🚨 CÒI HỘP SẠC
+    </button>
+
+    <div class="card">
+      <span class="section-label">Kiểu chuông hộp sạc:</span>
+      <div class="mode-grid">
+        <button class="mode-btn selected" onclick="setCaseMode('buzzer', this)">Còi Buzzer</button>
+        <button class="mode-btn" onclick="setCaseMode('ring', this)">Chuông Đổ</button>
+        <button class="mode-btn" onclick="setCaseMode('pulse', this)">Nhịp Đập</button>
+      </div>
+    </div>
+
+    <div class="card note">
+      💡 Mở <b>Trung tâm điều khiển</b> → biểu tượng <b>AirPlay</b> → chọn nguồn phát <b>HTC NE72C-SP</b> để phát tiếng trực tiếp qua loa hộp sạc.
+    </div>
+  </div>
+
+  <!-- TAB 3: VỊ TRÍ GPS -->
+  <div id="tab-gps" class="tab-content">
+    <button class="main-btn" style="background: var(--green);" onclick="saveCurrentGPS()">
+      📍 LƯU VỊ TRÍ HIỆN TẠI
+    </button>
+
+    <div class="card gps-box">
+      <div id="gps-status" class="gps-status">Chưa có vị trí nào được lưu</div>
+      <div id="gps-coords" class="gps-coords" style="display: none;"></div>
+      <div id="gps-actions" class="gps-actions" style="display: none;">
+        <a id="link-google" class="btn-secondary btn-google" target="_blank">Google Maps</a>
+        <a id="link-apple" class="btn-secondary btn-apple" target="_blank">Apple Maps</a>
+      </div>
+    </div>
+
+    <div class="card note">
+      💡 Bấm <b>Lưu vị trí hiện tại</b> mỗi khi cất tai nghe. Tọa độ sẽ được lưu trực tiếp trên iPhone để bạn mở bản đồ tìm lại khi cần.
+    </div>
+  </div>
+
+  <!-- THÔNG TIN THIẾT BỊ -->
+  <details open>
+    <summary>ℹ️ THÔNG TIN THIẾT BỊ (HTC NE72C)</summary>
+    <div class="info-list">
+      <div>Tên Bluetooth: <span>HTC NE72C-SP</span></div>
+      <div>Firmware: <span>V0.24_260528_5397_93</span></div>
+      <div>MAC Tai nghe: <span>41:42:B6:75:44:07</span></div>
+      <div>MAC Hộp sạc: <span>68:72:A1:01:4C:1E</span></div>
+    </div>
+  </details>
+
+  <script>
+    // --- CHUYỂN TAB ---
+    function switchTab(tabId, btn) {
+      stopAllSound();
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- XỬ LÝ ÂM THANH (WEB AUDIO API) ---
+    let audioCtx = null;
+    let soundTimer = null;
+    let currentPlaying = null; // 'earbuds' | 'case' | null
+    let earbudPan = 0; // -1: Trái, 0: Cả 2, 1: Phải
+    let caseMode = 'buzzer'; // 'buzzer' | 'ring' | 'pulse'
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', panValue = 0) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+
+      if (audioCtx.createStereoPanner) {
+        const panner = audioCtx.createStereoPanner();
+        panner.pan.setValueAtTime(panValue, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(panner);
+        panner.connect(audioCtx.destination);
+      } else {
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+      }
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function stopAllSound() {
+      if (soundTimer) {
+        clearInterval(soundTimer);
+        soundTimer = null;
+      }
+      currentPlaying = null;
+
+      const btnEar = document.getElementById('btn-earbuds');
+      btnEar.classList.remove('playing');
+      btnEar.innerText = '🔊 PHÁT TIẾNG TAI NGHE';
+
+      const btnCase = document.getElementById('btn-case');
+      btnCase.classList.remove('playing');
+      btnCase.innerText = '🚨 CÒI HỘP SẠC';
+    }
+
+    function toggleSound(target) {
+      if (currentPlaying === target) {
+        stopAllSound();
+        return;
+      }
+
+      initAudio();
+      stopAllSound();
+      currentPlaying = target;
+
+      if (target === 'earbuds') {
+        const btn = document.getElementById('btn-earbuds');
+        btn.classList.add('playing');
+        btn.innerText = '⏹ DỪNG PHÁT';
+
+        const trigger = () => playTone(3500, 0.25, 'sine', earbudPan);
+        trigger();
+        soundTimer = setInterval(trigger, 450);
+      }
+
+      if (target === 'case') {
+        const btn = document.getElementById('btn-case');
+        btn.classList.add('playing');
+        btn.innerText = '⏹ DỪNG PHÁT';
+
+        runCasePattern();
+      }
+    }
+
+    function runCasePattern() {
+      if (soundTimer) clearInterval(soundTimer);
+
+      if (caseMode === 'buzzer') {
+        playTone(3000, 0.25, 'square', 0);
+        soundTimer = setInterval(() => playTone(3000, 0.25, 'square', 0), 400);
+      } else if (caseMode === 'ring') {
+        let high = true;
+        playTone(2200, 0.2, 'triangle', 0);
+        soundTimer = setInterval(() => {
+          playTone(high ? 2600 : 2000, 0.2, 'triangle', 0);
+          high = !high;
+        }, 300);
+      } else if (caseMode === 'pulse') {
+        const beat = () => {
+          playTone(800, 0.12, 'sine', 0);
+          setTimeout(() => playTone(1200, 0.12, 'sine', 0), 180);
+        };
+        beat();
+        soundTimer = setInterval(beat, 900);
+      }
+    }
+
+    function setChannel(pan, btn) {
+      earbudPan = pan;
+      btn.parentElement.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function setCaseMode(mode, btn) {
+      caseMode = mode;
+      btn.parentElement.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (currentPlaying === 'case') runCasePattern();
+    }
+
+    // --- XỬ LÝ VỊ TRÍ GPS (LOCALSTORAGE) ---
+    const GPS_KEY = 'htc_ne72c_last_gps';
+
+    function renderSavedGPS() {
+      const raw = localStorage.getItem(GPS_KEY);
+      if (!raw) return;
+
+      const data = JSON.parse(raw);
+      document.getElementById('gps-status').innerText = '✅ Đã lưu vị trí gần nhất';
+      const coordsEl = document.getElementById('gps-coords');
+      coordsEl.style.display = 'block';
+      coordsEl.innerHTML =
+        `Vĩ độ (Lat): ${data.lat.toFixed(6)}<br>` +
+        `Kinh độ (Lng): ${data.lng.toFixed(6)}<br>` +
+        `Độ chính xác: ±${Math.round(data.acc)}m<br>` +
+        `Thời gian: ${data.time}`;
+
+      document.getElementById('link-google').href = `https://www.google.com/maps?q=${data.lat},${data.lng}`;
+      document.getElementById('link-apple').href = `https://maps.apple.com/?q=${data.lat},${data.lng}`;
+      document.getElementById('gps-actions').style.display = 'grid';
+    }
+
+    function saveCurrentGPS() {
+      const statusEl = document.getElementById('gps-status');
+      if (!navigator.geolocation) {
+        statusEl.style.color = '#ff3b30';
+        statusEl.innerText = '❌ Trình duyệt không hỗ trợ GPS.';
+        return;
+      }
+
+      statusEl.style.color = '#ff9f0a';
+      statusEl.innerText = '⏳ Đang lấy tọa độ GPS...';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const record = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            acc: pos.coords.accuracy,
+            time: new Date().toLocaleString('vi-VN')
+          };
+          localStorage.setItem(GPS_KEY, JSON.stringify(record));
+          statusEl.style.color = '#30d158';
+          renderSavedGPS();
+        },
+        (err) => {
+          statusEl.style.color = '#ff3b30';
+          statusEl.innerText = '❌ Không lấy được GPS. Hãy cấp quyền Vị trí cho trình duyệt.';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // Tự động hiển thị vị trí đã lưu khi mở web
+    renderSavedGPS();
+  </script>
+</body>
+</html>
